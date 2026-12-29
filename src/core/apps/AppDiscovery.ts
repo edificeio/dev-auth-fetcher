@@ -20,9 +20,11 @@ async function isFile(p: string): Promise<boolean> {
 
 /**
  * Parcourt appsRoot et détecte les applications frontend.
- * Quatre schémas supportés (par ordre de priorité dans chaque zone) :
+ * Cinq schémas supportés (par ordre de priorité dans chaque zone) :
  * - Racine : {application}/frontend
  * - Racine direct : {application}/.env + package.json (sans sous-dossier frontend)
+ * - Racine Maven/Angular : {application}/src/main/resources/ts/package.json (ex: crm),
+ *   .env écrit à la racine du repo
  * - Entcore : entcore/{application}/frontend (id = "entcore/{application}")
  * - Entcore TS : entcore/{application}/src/main/ts (id = "entcore/{application}")
  */
@@ -62,6 +64,20 @@ export async function discoverApps(appsRoot: string): Promise<AppSummary[]> {
     if (!(await isFile(path.join(appPath, '.env')))) continue;
     if (!(await isFile(path.join(appPath, 'package.json')))) continue;
     if (await isDirectory(path.join(appPath, 'frontend'))) continue;
+
+    apps.push({ id: name, name, path: appPath, envPath: path.join(appPath, '.env') });
+  }
+
+  // Schéma racine Maven/Angular : {application}/src/main/resources/ts/package.json (ex: crm)
+  // Le front vit dans les resources Maven ; le .env est écrit à la racine du repo.
+  for (const name of entries) {
+    if (apps.some((a) => a.id === name)) continue;
+
+    const appPath = path.join(appsRoot, name);
+    if (!(await isDirectory(appPath))) continue;
+    if (!(await isFile(path.join(appPath, 'src', 'main', 'resources', 'ts', 'package.json')))) {
+      continue;
+    }
 
     apps.push({ id: name, name, path: appPath, envPath: path.join(appPath, '.env') });
   }
