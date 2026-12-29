@@ -11,6 +11,7 @@ CLI pour connecter un environnement local aux environnements de recette et injec
 - Les applications cibles ont une structure :
   - à la racine : `/<racine_apps>/<application>/frontend/.env`
   - ou sous entcore : `/<racine_apps>/entcore/<application>/frontend/.env`
+  - ou, pour un repo Maven avec front Angular dans `src/main/resources/ts` (ex: `crm`) : `/<racine_apps>/<application>/.env`
 
 ## Installation
 

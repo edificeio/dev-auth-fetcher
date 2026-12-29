@@ -107,4 +107,25 @@ describe('AppDiscovery', () => {
     expect(apps[0].envPath).toContain('frontend');
     expect(apps[0].envPath).toContain('.env');
   });
+
+  it('détecte une app Maven/Angular via src/main/resources/ts (ex: crm), .env à la racine', async () => {
+    const tsDir = join(tempRoot, 'crm', 'src', 'main', 'resources', 'ts');
+    await mkdir(tsDir, { recursive: true });
+    await writeFile(join(tsDir, 'package.json'), '{}');
+    const apps = await discoverApps(tempRoot);
+    expect(apps).toHaveLength(1);
+    expect(apps[0].id).toBe('crm');
+    expect(apps[0].name).toBe('crm');
+    expect(apps[0].envPath).toBe(join(tempRoot, 'crm', '.env'));
+  });
+
+  it('ignore le schéma Maven/Angular si un dossier frontend existe (priorité frontend)', async () => {
+    const tsDir = join(tempRoot, 'app1', 'src', 'main', 'resources', 'ts');
+    await mkdir(tsDir, { recursive: true });
+    await writeFile(join(tsDir, 'package.json'), '{}');
+    await mkdir(join(tempRoot, 'app1', 'frontend'), { recursive: true });
+    const apps = await discoverApps(tempRoot);
+    expect(apps).toHaveLength(1);
+    expect(apps[0].envPath).toBe(join(tempRoot, 'app1', 'frontend', '.env'));
+  });
 });
